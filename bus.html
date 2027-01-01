@@ -82,30 +82,41 @@
 <body>
 
   <div class="header">
-    <h1>屋企樓下巴士到站</h1>
+    <h1>北拱街／庇利街南行巴士</h1>
     <div class="clock" id="clock">--:--:--</div>
   </div>
 
   <div id="bus-list">載入中...</div>
 
   <script>
-    // 1. 在這裡設定你想監察的巴士路線與車站 ID
+    // 北拱街／庇利街南行路線（往尖沙咀／過海／紅磡），站 ID 經九巴開放數據核實
     var MY_BUSES = [
-      {
-        company: 'KMB',
-        route: '1A',
-        stopId: 'BFA3460955AC820C', // 需替換為你的車站 ID
-        serviceType: '1',
-        dest: '往 尖沙咀碼頭',
-        stopName: '旺角奶路臣街'
-      },
-      {
-        company: 'CTB',
-        route: '962X',
-        stopId: '001122', // 需替換為你的車站 ID
-        dest: '往 銅鑼灣(摩頓台)',
-        stopName: '軒尼詩道'
-      }
+      { company: 'KMB', route: '101', stopId: '5FFF428D657F1361', serviceType: '1', dest: '往 堅尼地城', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '107', stopId: '9CFB5F7232818FFA', serviceType: '1', dest: '往 華貴', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '108', stopId: '9CFB5F7232818FFA', serviceType: '1', dest: '往 寶馬山', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '111', stopId: '5FFF428D657F1361', serviceType: '1', dest: '往 中環(港澳碼頭)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '111P', stopId: '5FFF428D657F1361', serviceType: '1', dest: '往 中環(港澳碼頭)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '116', stopId: '9CFB5F7232818FFA', serviceType: '1', dest: '往 鰂魚涌(祐民街)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: 'N121', stopId: '5FFF428D657F1361', serviceType: '1', dest: '往 中環(港澳碼頭)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '3B', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '5C', stopId: '906508C26C6B89EC', serviceType: '1', dest: '往 尖沙咀碼頭', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '5D', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(循環線)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '11K', stopId: '906508C26C6B89EC', serviceType: '1', dest: '往 紅磡站', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '11X', stopId: '906508C26C6B89EC', serviceType: '1', dest: '往 紅磡站', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '12A', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 黃埔花園', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '15', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '15X', stopId: '906508C26C6B89EC', serviceType: '1', dest: '往 紅磡站', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '21', stopId: '906508C26C6B89EC', serviceType: '1', dest: '往 紅磡站', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '85P', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '85S', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '85X', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '106', stopId: '5134E170C222E516', serviceType: '1', dest: '往 小西灣(藍灣半島)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '106A', stopId: '5134E170C222E516', serviceType: '1', dest: '往 太古(康怡廣場)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '106P', stopId: '5134E170C222E516', serviceType: '1', dest: '往 小西灣(藍灣半島)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '115', stopId: '5134E170C222E516', serviceType: '1', dest: '往 中環(港澳碼頭)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '275X', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '297', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' },
+      { company: 'KMB', route: '297P', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' }
     ];
 
     // 更新時鐘
