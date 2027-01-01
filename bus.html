@@ -72,6 +72,9 @@
       font-weight: bold;
       color: #00e676;
     }
+    .tabs { display: flex; gap: 12px; margin-bottom: 20px; }
+    .tab { flex: 1; padding: 16px; font-size: 26px; font-weight: bold; text-align: center; background-color: #222222; color: #aaaaaa; border: 2px solid #333; border-radius: 12px; cursor: pointer; }
+    .tab.active { background-color: #ffcc00; color: #111111; border-color: #ffcc00; }
     .eta-sub {
       font-size: 20px;
       color: #aaaaaa;
@@ -82,15 +85,20 @@
 <body>
 
   <div class="header">
-    <h1>北拱街／庇利街南行巴士</h1>
+    <h1>北拱街／庇利街巴士</h1>
     <div class="clock" id="clock">--:--:--</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-south" onclick="switchTab('south')">南行（往尖沙咀／過海）</div>
+    <div class="tab" id="tab-north" onclick="switchTab('north')">北行（往九龍城／觀塘）</div>
   </div>
 
   <div id="bus-list">載入中...</div>
 
   <script>
     // 北拱街／庇利街南行路線（往尖沙咀／過海／紅磡），站 ID 經九巴開放數據核實
-    var MY_BUSES = [
+    var MY_BUSES_SOUTH = [
       { company: 'KMB', route: '101', stopId: '5FFF428D657F1361', serviceType: '1', dest: '往 堅尼地城', stopName: '紅磡北拱街（漆咸道北）' },
       { company: 'KMB', route: '107', stopId: '9CFB5F7232818FFA', serviceType: '1', dest: '往 華貴', stopName: '紅磡北拱街（漆咸道北）' },
       { company: 'KMB', route: '108', stopId: '9CFB5F7232818FFA', serviceType: '1', dest: '往 寶馬山', stopName: '紅磡北拱街（漆咸道北）' },
@@ -118,6 +126,49 @@
       { company: 'KMB', route: '297', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' },
       { company: 'KMB', route: '297P', stopId: '97B7EC0354E020B7', serviceType: '1', dest: '往 紅磡(紅鸞道)', stopName: '紅磡庇利街' }
     ];
+
+    // 北拱街／庇利街北行路線（往土瓜灣／九龍城／觀塘），站 ID 經九巴開放數據核實
+    var MY_BUSES_NORTH = [
+      { company: 'KMB', route: '5', stopId: 'E37FF663075361FE', serviceType: '1', dest: '往 富山邨', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '5A', stopId: 'E37FF663075361FE', serviceType: '1', dest: '往 啟德(啟晴邨)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '5P', stopId: 'E37FF663075361FE', serviceType: '1', dest: '往 慈雲山(中)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '11', stopId: 'E37FF663075361FE', serviceType: '1', dest: '往 慈雲山(中)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '14', stopId: 'E37FF663075361FE', serviceType: '1', dest: '往 鯉魚門邨', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '26', stopId: 'E37FF663075361FE', serviceType: '1', dest: '往 順天', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '28', stopId: 'E37FF663075361FE', serviceType: '1', dest: '往 樂華', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '93K', stopId: 'E37FF663075361FE', serviceType: '1', dest: '往 翠林', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '101', stopId: 'F6A446C66F7F805E', serviceType: '1', dest: '往 觀塘(裕民坊)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '101R', stopId: 'F6A446C66F7F805E', serviceType: '1', dest: '往 觀塘(裕民坊)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '107', stopId: 'F6A446C66F7F805E', serviceType: '1', dest: '往 九龍灣', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '108', stopId: 'F6A446C66F7F805E', serviceType: '1', dest: '往 啟業', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '111', stopId: 'F6A446C66F7F805E', serviceType: '1', dest: '往 坪石 / 彩虹站', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '111P', stopId: 'F6A446C66F7F805E', serviceType: '1', dest: '往 彩福', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '116', stopId: 'F6A446C66F7F805E', serviceType: '1', dest: '往 慈雲山(中)', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: 'N121', stopId: 'F6A446C66F7F805E', serviceType: '1', dest: '往 牛頭角', stopName: '紅磡北拱街（漆咸道北）' },
+      { company: 'KMB', route: '3B', stopId: 'BEB1BBD9E816FA59', serviceType: '1', dest: '往 慈雲山(中)', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '5C', stopId: 'BEB1BBD9E816FA59', serviceType: '1', dest: '往 慈雲山(中)', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '106', stopId: 'BEB1BBD9E816FA59', serviceType: '1', dest: '往 黃大仙', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '106P', stopId: 'BEB1BBD9E816FA59', serviceType: '1', dest: '往 黃大仙', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '11K', stopId: '21581A1F9544F6E4', serviceType: '1', dest: '往 竹園邨', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '85P', stopId: '21581A1F9544F6E4', serviceType: '1', dest: '往 泥涌', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '85X', stopId: '21581A1F9544F6E4', serviceType: '1', dest: '往 馬鞍山市中心', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '275X', stopId: '21581A1F9544F6E4', serviceType: '1', dest: '往 大埔(富善)', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '12A', stopId: 'B9CC4872480304AA', serviceType: '1', dest: '往 長沙灣(海達邨)', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '21', stopId: 'B9CC4872480304AA', serviceType: '1', dest: '往 彩雲', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '15', stopId: '8A25BDD80CA7201C', serviceType: '1', dest: '往 平田', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '15X', stopId: '8A25BDD80CA7201C', serviceType: '1', dest: '往 藍田(廣田邨)', stopName: '北拱街（馬頭圍道）' },
+      { company: 'KMB', route: '297', stopId: '8A25BDD80CA7201C', serviceType: '1', dest: '往 寶林', stopName: '北拱街（馬頭圍道）' }
+    ];
+
+    var MY_BUSES = MY_BUSES_SOUTH;
+
+    function switchTab(dir) {
+      MY_BUSES = (dir === 'north') ? MY_BUSES_NORTH : MY_BUSES_SOUTH;
+      document.getElementById('tab-south').className = 'tab' + (dir === 'south' ? ' active' : '');
+      document.getElementById('tab-north').className = 'tab' + (dir === 'north' ? ' active' : '');
+      document.getElementById('bus-list').innerHTML = '載入中...';
+      refreshAll();
+    }
 
     // 更新時鐘
     function updateClock() {
