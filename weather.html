@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="香港天氣">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>香港天氣</title>
+  <style>
+    body { background-color: #111111; color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; margin: 0; padding: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 15px; margin-bottom: 20px; }
+    .header h1 { margin: 0; font-size: 32px; color: #ffcc00; }
+    .clock { font-size: 28px; color: #aaaaaa; }
+    .card { background-color: #222222; border-radius: 12px; padding: 20px 25px; margin-bottom: 18px; border-left: 10px solid #2196f3; }
+    .card.warn { border-left-color: #e60012; }
+    .card h2 { margin: 0 0 12px 0; font-size: 26px; color: #ffcc00; }
+    .big-temp { font-size: 84px; font-weight: bold; color: #00e676; line-height: 1.1; }
+    .row { display: flex; flex-wrap: wrap; }
+    .stat { width: 50%; margin-bottom: 14px; }
+    .stat .label { font-size: 18px; color: #888888; }
+    .stat .value { font-size: 32px; font-weight: bold; }
+    .desc { font-size: 24px; line-height: 1.6; color: #dddddd; }
+    .day { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #333; }
+    .day:last-child { border-bottom: none; }
+    .day .date { font-size: 24px; font-weight: bold; width: 190px; }
+    .day .weather { font-size: 20px; color: #dddddd; flex: 1; padding-right: 15px; }
+    .day .temp { font-size: 30px; font-weight: bold; color: #00e676; white-space: nowrap; }
+    .day .rain { font-size: 18px; color: #aaaaaa; white-space: nowrap; width: 110px; text-align: right; }
+    .footer { font-size: 16px; color: #888888; text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>香港天氣</h1>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+
+  <div id="warning"></div>
+
+  <div class="card">
+    <h2>今日天氣（即時）</h2>
+    <div class="big-temp" id="temp">--°C</div>
+    <div class="row">
+      <div class="stat"><div class="label">相對濕度</div><div class="value" id="humidity">--%</div></div>
+      <div class="stat"><div class="label">紫外線指數</div><div class="value" id="uv">--</div></div>
+      <div class="stat"><div class="label">過去一小時最高雨量</div><div class="value" id="rain">-- 毫米</div></div>
+      <div class="stat"><div class="label">天文台更新時間</div><div class="value" id="update" style="font-size:24px;">--</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="forecast-title">本港天氣預測</h2>
+    <div class="desc" id="forecast">載入中...</div>
+    <div class="desc" id="outlook" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>七天天氣預報</h2>
+    <div id="week">載入中...</div>
+  </div>
+
+  <div class="footer">資料來源：香港天文台開放數據，每10分鐘自動更新</div>
+
+  <script>
+    var API = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?lang=tc&dataType=';
+
+    function updateClock() {
+      var now = new Date();
+      var h = ('0' + now.getHours()).slice(-2);
+      var m = ('0' + now.getMinutes()).slice(-2);
+      var s = ('0' + now.getSeconds()).slice(-2);
+      document.getElementById('clock').innerText = h + ':' + m + ':' + s;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function fetchJson(type, callback) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', API + type, true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            try { callback(null, JSON.parse(xhr.responseText)); }
+            catch (e) { callback(e, null); }
+          } else { callback('API Error', null); }
+        }
+      };
+      xhr.send();
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '--';
+      // 2027-01-02T20:45:00+08:00 -> 1月2日 20:45
+      var p = iso.split('T');
+      var d = p[0].split('-');
+      return parseInt(d[1], 10) + '月' + parseInt(d[2], 10) + '日 ' + p[1].substring(0, 5);
+    }
+
+    function loadNow() {
+      fetchJson('rhrread', function(err, res) {
+        if (err || !res) return;
+        var i, t = null;
+        for (i = 0; i < res.temperature.data.length; i++) {
+          if (res.temperature.data[i].place === '香港天文台') t = res.temperature.data[i].value;
+        }
+        if (t === null && res.temperature.data.length) t = res.temperature.data[0].value;
+        document.getElementById('temp').innerText = t + '°C';
+        if (res.humidity && res.humidity.data.length) {
+          document.getElementById('humidity').innerText = res.humidity.data[0].value + '%';
+        }
+        if (res.uvindex && res.uvindex.data && res.uvindex.data.length) {
+          document.getElementById('uv').innerText = res.uvindex.data[0].value + '（' + res.uvindex.data[0].desc + '）';
+        } else {
+          document.getElementById('uv').innerText = '--';
+        }
+        var maxRain = 0;
+        if (res.rainfall && res.rainfall.data) {
+          for (i = 0; i < res.rainfall.data.length; i++) {
+            if (res.rainfall.data[i].max > maxRain) maxRain = res.rainfall.data[i].max;
+          }
+        }
+        document.getElementById('rain').innerText = maxRain + ' 毫米';
+        document.getElementById('update').innerText = fmtTime(res.updateTime);
+        if (res.warningMessage && res.warningMessage.length) {
+          var html = '<div class="card warn"><h2>天氣警告</h2>';
+          for (i = 0; i < res.warningMessage.length; i++) {
+            html += '<div class="desc">' + res.warningMessage[i] + '</div>';
+          }
+          html += '</div>';
+          document.getElementById('warning').innerHTML = html;
+        } else {
+          document.getElementById('warning').innerHTML = '';
+        }
+      });
+    }
+
+    function loadForecast() {
+      fetchJson('flw', function(err, res) {
+        if (err || !res) return;
+        document.getElementById('forecast-title').innerText = res.forecastPeriod || '本港天氣預測';
+        document.getElementById('forecast').innerText = (res.generalSituation ? res.generalSituation + ' ' : '') + (res.forecastDesc || '');
+        document.getElementById('outlook').innerText = res.outlook ? '展望：' + res.outlook : '';
+      });
+    }
+
+    function loadWeek() {
+      fetchJson('fnd', function(err, res) {
+        if (err || !res || !res.weatherForecast) return;
+        var html = '';
+        var days = res.weatherForecast.slice(0, 7);
+        for (var i = 0; i < days.length; i++) {
+          var d = days[i];
+          var date = parseInt(d.forecastDate.substring(4, 6), 10) + '月' + parseInt(d.forecastDate.substring(6, 8), 10) + '日';
+          html += '<div class="day">' +
+            '<div class="date">' + date + '<br>' + d.week + '</div>' +
+            '<div class="weather">' + d.forecastWeather + '<br>' + d.forecastWind + '</div>' +
+            '<div class="temp">' + d.forecastMintemp.value + '–' + d.forecastMaxtemp.value + '°C</div>' +
+            '<div class="rain">降雨<br>' + d.PSR + '</div>' +
+          '</div>';
+        }
+        document.getElementById('week').innerHTML = html;
+      });
+    }
+
+    function refreshAll() { loadNow(); loadForecast(); loadWeek(); }
+    refreshAll();
+    setInterval(refreshAll, 600000);
+  </script>
+</body>
+</html>
